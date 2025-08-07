@@ -29,6 +29,9 @@ export default function Home() {
   const [searchValue, setSearchValue] = useState("");
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 
+  // Define which columns should be searchable
+  const searchableColumns = ["firstName", "lastName", "status"];
+
   return (
     <div className="">
       <HomeFilter
@@ -36,6 +39,7 @@ export default function Home() {
         onSearchChange={setSearchValue}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={setColumnVisibility}
+        searchableColumns={searchableColumns}
       />
       <DataTable
         columns={homeColumns}
@@ -44,6 +48,7 @@ export default function Home() {
         onSearchChange={setSearchValue}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={setColumnVisibility}
+        searchableColumns={searchableColumns}
       />
     </div>
   );

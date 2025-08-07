@@ -9,6 +9,7 @@ interface UserFilterProps {
   onSearchChange?: (value: string) => void;
   columnVisibility?: VisibilityState;
   onColumnVisibilityChange?: (visibility: VisibilityState) => void;
+  searchableColumns?: string[];
 }
 
 const userColumns = [
@@ -24,6 +25,7 @@ export default function UserFilter({
   onSearchChange,
   columnVisibility = {},
   onColumnVisibilityChange,
+  searchableColumns = ["email", "username"], // Default searchable columns
 }: UserFilterProps) {
   const [internalSearchValue, setInternalSearchValue] = useState(searchValue);
   const [internalColumnVisibility, setInternalColumnVisibility] = useState<VisibilityState>(columnVisibility);
@@ -54,6 +56,7 @@ export default function UserFilter({
       columnVisibility={currentColumnVisibility}
       onColumnVisibilityChange={handleColumnVisibilityChange}
       availableColumns={userColumns}
+      searchableColumns={searchableColumns}
     />
   );
 }

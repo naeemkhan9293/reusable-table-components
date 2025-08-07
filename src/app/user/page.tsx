@@ -153,6 +153,9 @@ export default function User() {
   const [searchValue, setSearchValue] = useState("");
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
 
+  // Define which columns should be searchable
+  const searchableColumns = ["email", "username"];
+
   return (
     <div>
       <UserFilter
@@ -160,6 +163,7 @@ export default function User() {
         onSearchChange={setSearchValue}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={setColumnVisibility}
+        searchableColumns={searchableColumns}
       />
       <DataTable
         data={data}
@@ -168,6 +172,7 @@ export default function User() {
         onSearchChange={setSearchValue}
         columnVisibility={columnVisibility}
         onColumnVisibilityChange={setColumnVisibility}
+        searchableColumns={searchableColumns}
       />
     </div>
   );

@@ -19,6 +19,7 @@ interface TableFilterProps {
     id: string;
     label: string;
   }>;
+  searchableColumns?: string[]; // Columns that will be searched
 }
 
 export default function TableFilter({
@@ -27,6 +28,7 @@ export default function TableFilter({
   columnVisibility,
   onColumnVisibilityChange,
   availableColumns,
+  searchableColumns,
 }: TableFilterProps) {
   const handleColumnToggle = (columnId: string, checked: boolean) => {
     onColumnVisibilityChange({
@@ -35,10 +37,17 @@ export default function TableFilter({
     });
   };
 
+  // Create search placeholder text based on searchable columns
+  const searchPlaceholder = searchableColumns && searchableColumns.length > 0
+    ? `Search in ${searchableColumns.map(id =>
+        availableColumns.find(col => col.id === id)?.label || id
+      ).join(', ')}...`
+    : "Search...";
+
   return (
     <div className="flex gap-2 mb-4">
       <Input
-        placeholder="Search..."
+        placeholder={searchPlaceholder}
         value={searchValue}
         onChange={(e) => onSearchChange(e.target.value)}
         className="flex-1"

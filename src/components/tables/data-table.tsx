@@ -10,7 +10,6 @@ import {
   flexRender,
   ColumnDef,
   VisibilityState,
-  GlobalFilterTableState,
 } from "@tanstack/react-table";
 
 import {
@@ -30,6 +29,7 @@ interface DataTableProps<TData> {
   onSearchChange?: (value: string) => void;
   columnVisibility?: VisibilityState;
   onColumnVisibilityChange?: (visibility: VisibilityState) => void;
+  searchableColumns?: string[]; // Array of column IDs to search in
 }
 
 export default function DataTable<TData>({
@@ -39,6 +39,7 @@ export default function DataTable<TData>({
   onSearchChange,
   columnVisibility,
   onColumnVisibilityChange,
+  searchableColumns,
 }: DataTableProps<TData>) {
   const [internalSearchValue, setInternalSearchValue] = React.useState(searchValue);
   const [internalColumnVisibility, setInternalColumnVisibility] = React.useState<VisibilityState>(
@@ -69,6 +70,31 @@ export default function DataTable<TData>({
     }
   };
 
+  // Custom global filter function for specific columns
+  const customGlobalFilterFn = React.useCallback((row: any, _columnId: string, value: string) => {
+    if (!value) return true;
+
+    if (!searchableColumns || searchableColumns.length === 0) {
+      // If no searchable columns specified, search all columns (default behavior)
+      const searchValue = String(value).toLowerCase();
+      return columns.some((col: any) => {
+        const cellValue = String(row.getValue(col.accessorKey || col.id || ''));
+        return cellValue.toLowerCase().includes(searchValue);
+      });
+    }
+
+    // Search only in specified columns
+    const searchValue = String(value).toLowerCase();
+    return searchableColumns.some((columnId) => {
+      try {
+        const cellValue = String(row.getValue(columnId));
+        return cellValue.toLowerCase().includes(searchValue);
+      } catch {
+        return false;
+      }
+    });
+  }, [searchableColumns, columns]);
+
   const tableInstance = useReactTable({
     columns,
     data,
@@ -76,7 +102,7 @@ export default function DataTable<TData>({
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    globalFilterFn: "includesString",
+    globalFilterFn: customGlobalFilterFn,
     state: {
       globalFilter: currentSearchValue,
       columnVisibility: currentColumnVisibility,
