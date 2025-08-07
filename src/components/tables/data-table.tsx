@@ -1,9 +1,12 @@
+"use client"
+
+import * as React from "react"
 import {
   useReactTable,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  flexRender,
+  flexRender, 
   ColumnDef,
 } from "@tanstack/react-table";
 
@@ -17,13 +20,15 @@ import {
 } from "@/components/ui/table";
 import { Button } from "../ui/button";
 
-export default function DataTable({
+interface DataTableProps<TData> {
+  columns: ColumnDef<TData>[];
+  data: TData[];
+}
+
+export default function DataTable<TData>({
   columns,
   data,
-}: {
-  columns: ColumnDef<any>[];
-  data: any[];
-}) {
+}: DataTableProps<TData>) {
   const tableInstance = useReactTable({
     columns,
     data,
@@ -40,7 +45,7 @@ export default function DataTable({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} colSpan={header.colSpan} className="border">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
