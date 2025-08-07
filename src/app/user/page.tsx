@@ -1,5 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import DataTable from "@/components/tables/data-table";
 import { userColumns, type User } from "@/components/tables/user-column";
+import UserFilter from "@/components/UserFilter";
+import { VisibilityState } from "@tanstack/react-table";
 
 const data: User[] = [
   {
@@ -144,10 +149,26 @@ const data: User[] = [
   },
 ];
 
-export default async function User() {
+export default function User() {
+  const [searchValue, setSearchValue] = useState("");
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+
   return (
     <div>
-      <DataTable data={data} columns={userColumns} />
+      <UserFilter
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+        columnVisibility={columnVisibility}
+        onColumnVisibilityChange={setColumnVisibility}
+      />
+      <DataTable
+        data={data}
+        columns={userColumns}
+        searchValue={searchValue}
+        onSearchChange={setSearchValue}
+        columnVisibility={columnVisibility}
+        onColumnVisibilityChange={setColumnVisibility}
+      />
     </div>
   );
 }

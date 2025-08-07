@@ -6,8 +6,11 @@ import {
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  flexRender, 
+  getFilteredRowModel,
+  flexRender,
   ColumnDef,
+  VisibilityState,
+  GlobalFilterTableState,
 } from "@tanstack/react-table";
 
 import {
@@ -23,18 +26,63 @@ import { Button } from "../ui/button";
 interface DataTableProps<TData> {
   columns: ColumnDef<TData>[];
   data: TData[];
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+  columnVisibility?: VisibilityState;
+  onColumnVisibilityChange?: (visibility: VisibilityState) => void;
 }
 
 export default function DataTable<TData>({
   columns,
   data,
+  searchValue = "",
+  onSearchChange,
+  columnVisibility,
+  onColumnVisibilityChange,
 }: DataTableProps<TData>) {
+  const [internalSearchValue, setInternalSearchValue] = React.useState(searchValue);
+  const [internalColumnVisibility, setInternalColumnVisibility] = React.useState<VisibilityState>(
+    columnVisibility || {}
+  );
+
+  // Use internal state if no external handlers provided
+  const currentSearchValue = onSearchChange ? searchValue : internalSearchValue;
+  const currentColumnVisibility = onColumnVisibilityChange ? columnVisibility || {} : internalColumnVisibility;
+
+  const handleSearchChange = (value: string) => {
+    if (onSearchChange) {
+      onSearchChange(value);
+    } else {
+      setInternalSearchValue(value);
+    }
+  };
+
+  const handleColumnVisibilityChange = (updaterOrValue: VisibilityState | ((old: VisibilityState) => VisibilityState)) => {
+    const newVisibility = typeof updaterOrValue === 'function'
+      ? updaterOrValue(currentColumnVisibility)
+      : updaterOrValue;
+
+    if (onColumnVisibilityChange) {
+      onColumnVisibilityChange(newVisibility);
+    } else {
+      setInternalColumnVisibility(newVisibility);
+    }
+  };
+
   const tableInstance = useReactTable({
     columns,
     data,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    globalFilterFn: "includesString",
+    state: {
+      globalFilter: currentSearchValue,
+      columnVisibility: currentColumnVisibility,
+    },
+    onGlobalFilterChange: handleSearchChange,
+    onColumnVisibilityChange: handleColumnVisibilityChange,
   });
   return (
     <div className="w-full">
@@ -90,8 +138,8 @@ export default function DataTable<TData>({
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
         <div className="text-muted-foreground flex-1 text-sm">
-          {tableInstance.getFilteredSelectedRowModel().rows.length} of{" "}
-          {tableInstance.getFilteredRowModel().rows.length} row(s) selected.
+          Showing {tableInstance.getRowModel().rows.length} of{" "}
+          {tableInstance.getFilteredRowModel().rows.length} row(s).
         </div>
         <div className="space-x-2">
           <Button
